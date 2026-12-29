@@ -1,0 +1,15 @@
+#!/bin/bash
+set -eu
+cd "$(dirname "$0")/.."
+exe=${GODOT_BIN:-$(command -v godot || true)}
+if [ -z "$exe" ]; then
+  for bin in /Applications/Godot.app/Contents/MacOS/Godot "$HOME/Downloads/Godot.app/Contents/MacOS/Godot"; do
+    if [[ -x "$bin" ]]; then exe=$bin; break; fi
+  done
+fi
+if [[ ! -x "$exe" ]]; then
+  echo "需要 Godot 4.8。请将 Godot.app 放入「应用程序」，或指定 GODOT_BIN。" >&2
+  exit 1
+fi
+mkdir -p build
+exec "$exe" --path "$PWD/game" --log-file "$PWD/build/engine.log" "$@"

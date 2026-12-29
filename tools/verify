@@ -1,0 +1,27 @@
+#!/bin/bash
+set -euo pipefail
+cd "$(dirname "$0")/.."
+mkdir -p build
+source_name=source
+if [[ $# -gt 0 ]]; then
+    source_name=pack
+    test -s "$1" || { echo "找不到资源包 $1" >&2; exit 1; }
+    pack="$(cd "$(dirname "$1")" && pwd)/$(basename "$1")"
+    set -- --main-pack "$pack"
+elif [[ ! -d game/.godot/imported ]]; then
+    ./tools/godot --headless --import
+fi
+export TEST_SAVE="$PWD/build/$source_name-test.save"
+for script in rules routes district play doors journal shelters city settle bodies variants driving metropolis continuity expansion expedition landscape defense; do
+    log="$PWD/build/$source_name-$script.log"
+    ./tools/godot --headless --quit-after 24000 --fixed-fps 60 --log-file "$log" \
+        "$@" --script "$PWD/tests/$script.gd" > "$log.stdout" 2>&1 || {
+            tail -c 1400 "$log.stdout" >&2
+            exit 1
+        }
+    if grep -Eq 'ERROR:|^FAIL ' "$log.stdout" || ! grep -Eq '^(RULES|TOUCH|DISTRICT|STREET|DOORS|JOURNAL|SHELTERS|CITY|SETTLE|BODIES|VARIANTS|DRIVING|METRO|CONTINUITY|EXPANSION|EXPEDITION|LANDSCAPE|DEFENSE) [1-9][0-9]* checks, 0 failures' "$log.stdout"; then
+        tail -c 1400 "$log.stdout" >&2
+        exit 1
+    fi
+    grep -E '^(ROUTE|TOUCH|RULES|DISTRICT|WATER|FULL|VISIT|MELEE|SHOT|FOOD|STREET|CHASE|TOUR|DOORS|JOURNAL|SHELTERS|CITY|SETTLE|ALARM|RETURN|LOOP|STREAM|BODIES|VARIANTS|DRIVING|METRO|CONTINUITY|EXPANSION|EXPEDITION|LANDSCAPE|DEFENSE|SIEGE)' "$log.stdout"
+done
