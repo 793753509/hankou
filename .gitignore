@@ -1,0 +1,25 @@
+# Local exports, device runs and archives
+/build/
+/release/
+*.ipa
+*.pck
+*.xcarchive/
+*.dSYM/
+*.mobileprovision
+*.p12
+*.p8
+*.pem
+*.key
+.env
+.env.*
+
+# Engine caches, machine-specific settings and local saves
+/game/.godot/
+export_credentials.cfg
+*.save
+*.save.bak
+*.save.tmp
+!tests/fixtures/*.save
+.DS_Store
+__pycache__/
+*.py[cod]
